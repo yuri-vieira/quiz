@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz de conhecimentos gerais</title>
+<meta name="claude:search" content="Jogo de perguntas e respostas de conhecimentos gerais com temas como gentílicos, coletivos, mapa-múndi, Portugal, medicina e lendas do esporte. O jogador escolhe um tema ou uma partida rápida, responde a quatro alternativas com cronômetro opcional e pode jogar em dois times. Visual de programa de auditório em amarelo, preto e rosa, com botões grandes para celular. Também conhecido como quiz, trivia ou show do milhão caseiro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#15120a);--panel:light-dark(#fffdf5,#231e10);--ink:light-dark(#151515,#fff4cf);--soft:light-dark(#5b5236,#c9bd94);--acc:light-dark(#e3174f,#ff5c82);--sup:light-dark(#1f3fd6,#86a0ff);--line:light-dark(#151515,#4a4024);--ok:#17a34a;--bad:#d92626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sup);outline-offset:3px}
+header{display:flex;align-items:center;gap:14px;padding:16px max(16px,calc(50% - 600px));border-bottom:3px solid var(--line)}
+header svg{width:46px;height:46px;flex:none}
+header h1{font-size:clamp(22px,4vw,30px)}
+header small{display:block;color:var(--soft);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:28px}
+.hero h2{font-size:clamp(34px,6vw,52px)}
+.hero p{color:var(--soft);max-width:60ch}
+.burst{background:var(--acc);color:#fff;border:3px solid var(--line);border-radius:28px;padding:22px;box-shadow:8px 8px 0 var(--line);display:grid;gap:14px}
+.burst .big{font-size:clamp(26px,4vw,36px)}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:2px solid #fff;border-radius:99px;background:transparent;color:#fff;font-weight:800}
+.chip[aria-pressed=true]{background:#fff;color:var(--acc)}
+.cta{min-height:56px;padding:12px 22px;border:3px solid var(--line);border-radius:16px;background:var(--ink);color:var(--bg);font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;box-shadow:4px 4px 0 var(--line)}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.ghost{background:var(--panel);color:var(--ink)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teams input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid #fff;background:rgba(255,255,255,.15);color:#fff}
+.teams input::placeholder{color:rgba(255,255,255,.8)}
+h3.sec{font-size:26px;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;min-height:104px;border:3px solid var(--line);border-radius:18px;background:var(--panel);box-shadow:4px 4px 0 var(--line)}
+.cat b{font-family:Fredoka,sans-serif;font-size:20px;line-height:1.1}
+.cat span{color:var(--soft);font-size:14px}
+.cat:hover{background:var(--ink);color:var(--bg)}.cat:hover span{color:inherit}
+.note{color:var(--soft);font-size:14px;margin-top:22px}
+/* play */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:16px}
+.bar .tag{font-weight:800;background:var(--ink);color:var(--bg);padding:4px 12px;border-radius:99px;font-size:14px}
+.prog{flex:1 1 200px;height:12px;border:2px solid var(--line);border-radius:99px;background:var(--panel);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sup)}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score div{padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);font-weight:800}
+.score .on{background:var(--acc);color:#fff}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:26px;box-shadow:8px 8px 0 var(--line);padding:clamp(18px,4vw,36px);display:grid;gap:22px}
+.qhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.qhead h2{font-size:clamp(26px,4.4vw,42px)}
+.turn{color:var(--acc);font-weight:800;margin-bottom:6px}
+.clock{flex:none;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font:700 26px Fredoka,sans-serif;border:3px solid var(--line);background:conic-gradient(var(--acc) calc(var(--p)*1%),transparent 0)}
+.clock span{width:52px;height:52px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans button{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:12px 16px;border:3px solid var(--line);border-radius:16px;background:var(--bg);font-weight:800;font-size:18px}
+.ans button i{flex:none;font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-family:Fredoka,sans-serif}
+.ans button:not(:disabled):hover{transform:translateY(-2px)}
+.ans .ok{background:var(--ok);color:#fff}.ans .bad{background:var(--bad);color:#fff}
+.ans button:disabled{cursor:default}
+.ans .dim{opacity:.45}
+.foot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.msg{font:600 24px Fredoka,sans-serif}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+/* end */
+.end{text-align:center;display:grid;gap:18px;justify-items:center}
+.end .big{font-size:clamp(56px,12vw,110px);color:var(--acc)}
+.rev{width:100%;text-align:left;display:grid;gap:8px;margin-top:8px}
+.rev div{padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:15px}
+.rev b{display:block}
+.rev .x{border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.ans{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;transform:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#e3174f" stroke="#151515" stroke-width="3"/><text x="24" y="33" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="28" font-weight="700" fill="#fff">?</text></svg>
+<div><h1>Quiz de conhecimentos gerais</h1><small>Temas inspirados nos shorts recentes do canal Beto Carvalho</small></div>
+</header>
+<main id="app"><p>Carregando o jogo…</p></main>
+
+<script>
+{
+// [pergunta, resposta certa, errada, errada, errada]
+const CATS=[
+{n:"Gentílicos",d:"Quem nasce onde?",q:[
+["Quem nasce em Salvador (BA) é chamado de…","Soteropolitano","Salvadorense","Baiano-mirim","Soterano"],
+["Quem nasce no Rio Grande do Norte é…","Potiguar","Riograndino","Natalino","Norte-grandense"],
+["Quem nasce no Espírito Santo é…","Capixaba","Espiritense","Santista","Capixense"],
+["Quem nasce em Manaus é…","Manauara","Manausense","Amazonino","Manauense"],
+["Quem nasce em Três Corações (MG) é…","Tricordiano","Trecoraçonense","Coracionista","Tricoronense"],
+["Quem nasce no estado do Rio de Janeiro (não na capital) é…","Fluminense","Carioca","Guanabarino","Niteroiense"],
+["Quem nasce em Teresina (PI) é…","Teresinense","Teresino","Piauiense-mirim","Teresiano"]]},
+{n:"Substantivos coletivos",d:"O nome do grupo",q:[
+["Coletivo de lobos","Alcateia","Matilha","Manada","Bando"],
+["Coletivo de abelhas","Enxame","Cardume","Colmeal","Revoada"],
+["Coletivo de peixes","Cardume","Enxame","Réstia","Plantel"],
+["Coletivo de ilhas","Arquipélago","Constelação","Penínsulas","Atol"],
+["Coletivo de camelos","Cáfila","Récua","Boiada","Tropa"],
+["Coletivo de cães","Matilha","Alcateia","Fato","Vara"],
+["Coletivo de estrelas","Constelação","Galáxia","Arquipélago","Plêiade"]]},
+{n:"Filhotes dos animais",d:"Como se chama o filhote?",q:[
+["Filhote do cavalo","Potro","Bezerro","Cabrito","Leitão"],
+["Filhote da vaca","Bezerro","Potro","Novilho-mirim","Cordeiro"],
+["Filhote da ovelha","Cordeiro","Cabrito","Leitão","Potro"],
+["Filhote do sapo","Girino","Pintinho","Larva","Alevino"],
+["Filhote do porco","Leitão","Bacorinho","Bezerro","Cordeiro"],
+["Filhote da cabra","Cabrito","Cordeiro","Potro","Bezerro"],
+["Filhote da galinha","Pinto","Frango-mirim","Galeto","Garnizé"]]},
+{n:"Flexão de gênero",d:"Qual é o feminino?",q:[
+["Feminino de cavalheiro","Dama","Cavaleira","Cavalheira","Amazona"],
+["Feminino de bode","Cabra","Boda","Bodona","Ovelha"],
+["Feminino de zangão","Abelha","Zangona","Vespa","Zangoa"],
+["Feminino de frade","Freira","Frada","Fradessa","Abadessa"],
+["Feminino de imperador","Imperatriz","Imperadora","Imperadeira","Rainha"],
+["Feminino de genro","Nora","Genra","Cunhada","Sogra"],
+["Feminino de barão","Baronesa","Barona","Baroa","Baronisa"],
+["Feminino de carneiro","Ovelha","Carneira","Cabra","Cordeira"]]},
+{n:"Português afiado",d:"Vocabulário e conjugação",q:[
+["O que significa \"efêmero\"?","Passageiro, que dura pouco","Muito antigo","Delicado ao toque","Que brilha"],
+["O que significa \"ubíquo\"?","Que está em toda parte","Que é único","Que é incerto","Que é barulhento"],
+["O que significa \"inócuo\"?","Que não faz mal","Que não tem cor","Que é contagioso","Que é inútil"],
+["O que significa \"prolixo\"?","Que usa palavras demais","Que é muito rápido","Que tem muitos filhos","Que é organizado"],
+["Eu ___ (verbo caber) no carro.","Caibo","Cabo","Cabe","Caibo-me"],
+["Eu ___ (verbo medir) a mesa.","Meço","Mido","Medo","Medi-o"],
+["Eu ___ (verbo valer) muito.","Valho","Valo","Valeio","Vale"],
+["Eu ___ (verbo polir) o carro.","Pulo","Polo","Pulio","Poleio"]]},
+{n:"Região Sul",d:"PR, SC e RS",q:[
+["Qual é a capital do Paraná?","Curitiba","Londrina","Maringá","Cascavel"],
+["Qual é a capital de Santa Catarina?","Florianópolis","Joinville","Blumenau","Chapecó"],
+["Qual é a capital do Rio Grande do Sul?","Porto Alegre","Caxias do Sul","Pelotas","Gramado"],
+["As Cataratas do Iguaçu ficam em qual estado?","Paraná","Santa Catarina","Rio Grande do Sul","Mato Grosso do Sul"],
+["Qual bebida quente de erva-mate é símbolo gaúcho?","Chimarrão","Tereré","Quentão","Café tropeiro"],
+["Qual cidade catarinense é famosa pela Oktoberfest?","Blumenau","Pomerode","Lages","Itajaí"],
+["Qual usina hidrelétrica binacional fica no Paraná?","Itaipu","Belo Monte","Tucuruí","Furnas"]]},
+{n:"Portugal",d:"Do Tejo ao fado",q:[
+["Qual é a capital de Portugal?","Lisboa","Porto","Coimbra","Braga"],
+["Qual rio passa pela cidade do Porto?","Douro","Tejo","Minho","Mondego"],
+["Qual gênero musical português é Patrimônio da UNESCO?","Fado","Vira","Bossa","Morna"],
+["Qual navegador chegou à Índia por mar em 1498?","Vasco da Gama","Pedro Álvares Cabral","Fernão de Magalhães","Bartolomeu Dias"],
+["Quais são os arquipélagos de Portugal?","Açores e Madeira","Canárias e Baleares","Cabo Verde e Açores","Madeira e Canárias"],
+["Com qual país Portugal faz fronteira terrestre?","Espanha","França","Marrocos","Andorra"],
+["Qual doce é famoso no bairro de Belém, em Lisboa?","Pastel de nata","Quindim","Bolo de rolo","Pão de ló de Ovar"]]},
+{n:"Filmes em Portugal",d:"Qual é o título no Brasil?",q:[
+["Em Portugal, \"Sozinho em Casa\" é…","Esqueceram de Mim","Uma Noite em Casa","Os Batutinhas","Esqueceram de Nós"],
+["Em Portugal, \"O Exterminador Implacável\" é…","O Exterminador do Futuro","Robocop","O Predador","Duro de Matar"],
+["Em Portugal, \"Velocidade Furiosa\" é…","Velozes e Furiosos","Carros","Corrida Mortal","Fuga em Alta Velocidade"],
+["Em Portugal, \"À Procura de Nemo\" é…","Procurando Nemo","O Espanta Tubarões","Procurando Dory","A Pequena Sereia"],
+["Em Portugal, \"Regresso ao Futuro\" é…","De Volta para o Futuro","O Exterminador do Futuro","Interestelar","A Máquina do Tempo"],
+["Em Portugal, \"Os Condenados de Shawshank\" é…","Um Sonho de Liberdade","À Espera de um Milagre","Fuga de Alcatraz","Prisioneiros"],
+["Em Portugal, \"Assalto ao Arranha-Céus\" é…","Duro de Matar","Inferno na Torre","Máquina Mortífera","Velocidade Máxima"]]},
+{n:"Mapa-múndi",d:"Países, capitais e linhas",q:[
+["Qual é o maior país do mundo em área?","Rússia","Canadá","China","Estados Unidos"],
+["Qual é a capital da Austrália?","Camberra","Sydney","Melbourne","Perth"],
+["Qual é a capital do Canadá?","Ottawa","Toronto","Montreal","Vancouver"],
+["Quais países da América do Sul não fazem fronteira com o Brasil?","Chile e Equador","Chile e Peru","Equador e Uruguai","Bolívia e Chile"],
+["Qual destes países fica totalmente ao sul da Linha do Equador?","Argentina","Colômbia","Quênia","Indonésia"],
+["Qual é o maior oceano do planeta?","Pacífico","Atlântico","Índico","Ártico"],
+["Qual país atravessado pela Linha do Equador tem o nome dela?","Equador","Gabão","Colômbia","Quênia"]]},
+{n:"Rankings do mundo",d:"Os tops dos shorts",q:[
+["Qual é o país mais novo do mundo, independente em 2011?","Sudão do Sul","Kosovo","Timor-Leste","Montenegro"],
+["O Sudão do Sul se separou de qual país?","Sudão","Etiópia","Quênia","Uganda"],
+["Lagos, uma das cidades mais populosas da África, fica em…","Nigéria","Gana","Quênia","Angola"],
+["Kinshasa é a capital de qual país?","República Democrática do Congo","Congo","Angola","Camarões"],
+["Qual idioma tem mais falantes nativos no mundo?","Mandarim","Inglês","Espanhol","Hindi"],
+["Qual país tem a maior área coberta por florestas?","Rússia","Brasil","Canadá","Estados Unidos"],
+["Qual é o elemento químico mais abundante na crosta terrestre?","Oxigênio","Silício","Ferro","Alumínio"],
+["Qual é o metal mais abundante na crosta terrestre?","Alumínio","Ferro","Cobre","Cálcio"]]},
+{n:"Onde foi inventado?",d:"Invenções e seus países",q:[
+["O papel foi inventado em qual país?","China","Egito","Japão","Grécia"],
+["A pólvora foi inventada em qual país?","China","Índia","Pérsia","Mongólia"],
+["A prensa de tipos móveis de Gutenberg surgiu em…","Alemanha","Itália","França","Holanda"],
+["A dinamite foi inventada por Alfred Nobel em…","Suécia","Noruega","Alemanha","Suíça"],
+["As peças de montar LEGO foram criadas em…","Dinamarca","Suécia","Alemanha","Holanda"],
+["O Walkman, tocador portátil de fitas, foi lançado em…","Japão","Coreia do Sul","Estados Unidos","Alemanha"],
+["A pizza moderna nasceu em qual país?","Itália","Grécia","Estados Unidos","França"]]},
+{n:"Quiz de medicina",d:"Corpo humano e saúde",q:[
+["Qual é o maior órgão do corpo humano?","Pele","Fígado","Intestino","Pulmão"],
+["Qual é o osso mais longo do corpo humano?","Fêmur","Tíbia","Úmero","Fíbula"],
+["Quantos ossos tem um adulto, em geral?","206","180","230","312"],
+["Quem descobriu a penicilina?","Alexander Fleming","Louis Pasteur","Oswaldo Cruz","Robert Koch"],
+["Qual órgão produz a insulina?","Pâncreas","Fígado","Baço","Rim"],
+["Qual vitamina o corpo produz com a luz do sol?","Vitamina D","Vitamina C","Vitamina A","Vitamina B12"],
+["A falta de vitamina C causa qual doença?","Escorbuto","Raquitismo","Beribéri","Anemia falciforme"],
+["Quais células do sangue levam o oxigênio?","Hemácias","Leucócitos","Plaquetas","Neurônios"]]},
+{n:"Personalidades do Brasil",d:"História do Brasil",q:[
+["Quem proclamou a Independência do Brasil?","Dom Pedro I","Dom João VI","Dom Pedro II","José Bonifácio"],
+["Quem assinou a Lei Áurea, em 1888?","Princesa Isabel","Dom Pedro II","Imperatriz Leopoldina","Deodoro da Fonseca"],
+["Quem foi o primeiro presidente do Brasil?","Deodoro da Fonseca","Floriano Peixoto","Prudente de Morais","Getúlio Vargas"],
+["Qual inconfidente foi executado em 1792?","Tiradentes","Cláudio Manuel da Costa","Tomás Antônio Gonzaga","Frei Caneca"],
+["Zumbi foi líder de qual quilombo?","Palmares","Canudos","Ambrósio","Quariterê"],
+["Qual presidente construiu Brasília?","Juscelino Kubitschek","Getúlio Vargas","Jânio Quadros","Eurico Dutra"],
+["Quem escreveu \"Dom Casmurro\"?","Machado de Assis","José de Alencar","Graciliano Ramos","Jorge Amado"],
+["Quem é chamado de \"pai da aviação\" no Brasil?","Santos Dumont","Bartolomeu de Gusmão","Augusto Severo","Rui Barbosa"]]},
+{n:"Pratos típicos",d:"Prato e estado",q:[
+["O acarajé é típico de qual estado?","Bahia","Pernambuco","Sergipe","Maranhão"],
+["O barreado é típico de qual estado?","Paraná","Santa Catarina","Minas Gerais","Goiás"],
+["O pato no tucupi é típico de qual estado?","Pará","Amapá","Tocantins","Piauí"],
+["O baião de dois é típico de qual estado?","Ceará","Rio Grande do Sul","Espírito Santo","Paraná"],
+["O arroz com pequi é típico de qual estado?","Goiás","Bahia","Santa Catarina","Rondônia"],
+["O pão de queijo é típico de qual estado?","Minas Gerais","São Paulo","Rio de Janeiro","Alagoas"],
+["A moqueca capixaba é típica de qual estado?","Espírito Santo","Bahia","Rio de Janeiro","Sergipe"]]},
+{n:"Tudo começa com F",d:"Toda resposta tem F",q:[
+["Capital de Santa Catarina","Florianópolis","Fortaleza","Foz do Iguaçu","Franca"],
+["Ave mitológica que renasce das cinzas","Fênix","Falcão","Flamingo","Faisão"],
+["Órgão que produz a bile","Fígado","Fêmur","Faringe","Frontal"],
+["Arquipélago brasileiro que pertence a Pernambuco","Fernando de Noronha","Fernandópolis","Florianópolis","Fortaleza"],
+["País cuja capital é Paris","França","Finlândia","Filipinas","Fiji"],
+["Instrumento de sopro tocado na transversal","Flauta","Fagote","Flugelhorn","Fole"],
+["Capital do Ceará","Fortaleza","Feira de Santana","Florianópolis","Franca"]]},
+{n:"Lendas do esporte",d:"Craques de todos os tempos",q:[
+["Quem é conhecido como o \"Rei do Futebol\"?","Pelé","Garrincha","Zico","Maradona"],
+["Piloto brasileiro tricampeão da Fórmula 1 que morreu em 1994","Ayrton Senna","Nelson Piquet","Emerson Fittipaldi","Rubens Barrichello"],
+["Qual atleta é o maior medalhista olímpico da história?","Michael Phelps","Usain Bolt","Carl Lewis","Larissa Latynina"],
+["Qual velocista jamaicano detém o recorde dos 100 metros?","Usain Bolt","Asafa Powell","Yohan Blake","Tyson Gay"],
+["Qual tenista brasileiro venceu Roland Garros três vezes?","Gustavo Kuerten","Fernando Meligeni","Thomaz Bellucci","João Fonseca"],
+["Qual ginasta é a maior medalhista olímpica do Brasil?","Rebeca Andrade","Daiane dos Santos","Flavia Saraiva","Jade Barbosa"],
+["Quem foi o artilheiro da Copa do Mundo de 2002?","Ronaldo","Rivaldo","Miroslav Klose","Ronaldinho"],
+["Qual jogador de basquete era chamado de \"Air\"?","Michael Jordan","Magic Johnson","Kobe Bryant","LeBron James"]]}
+];
+
+const app=document.getElementById('app');
+const L=['A','B','C','D'];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+let S;
+const fresh=()=>({view:'home',timer:store.get('qz-timer',true),teams:false,names:['Time 1','Time 2'],cat:null,deck:[],i:0,pts:[0,0],picked:null,left:20,log:[]});
+let tick=null;
+
+function makeDeck(cat){
+  let pool=[];
+  CATS.forEach((c,ci)=>{if(cat===null||cat===ci)c.q.forEach((q,qi)=>pool.push([ci,qi]))});
+  pool=shuffle(pool).slice(0,10);
+  return pool.map(([c,q])=>({c,q,o:shuffle(CATS[c].q[q].slice(1,5))}));
+}
+
+function start(cat){
+  S.cat=cat;S.deck=makeDeck(cat);S.i=0;S.pts=[0,0];S.picked=null;S.log=[];S.view='play';S.left=20;
+  render();
+}
+
+function team(){return S.teams?S.i%2:0}
+
+function answer(k){
+  if(S.picked!==null)return;
+  const d=S.deck[S.i],right=CATS[d.c].q[d.q][1];
+  S.picked=k;
+  const ok=k>=0&&d.o[k]===right;
+  if(ok)S.pts[team()]++;
+  S.log.push({q:CATS[d.c].q[d.q][0],r:right,p:k>=0?d.o[k]:'(tempo esgotado)',ok,t:team()});
+  stop();render();
+}
+
+function next(){
+  if(S.i+1>=S.deck.length){S.view='end';
+    if(!S.teams){const b=store.get('qz-best',0);if(S.pts[0]>b)store.set('qz-best',S.pts[0])}
+  }else{S.i++;S.picked=null;S.left=20}
+  render();
+}
+
+function stop(){clearInterval(tick);tick=null}
+function run(){
+  stop();
+  if(!S.timer||S.view!=='play'||S.picked!==null)return;
+  tick=setInterval(()=>{S.left--;const c=app.querySelector('.clock');
+    if(c){c.style.setProperty('--p',S.left/20*100);c.querySelector('span').textContent=S.left}
+    if(S.left<=0)answer(-1)},1000);
+}
+
+function home(){
+  const best=store.get('qz-best',0);
+  return `<section class="hero">
+  <div><h2>Responda, pontue e desafie a turma</h2>
+  <p>Mais de 110 perguntas de conhecimentos gerais em ${CATS.length} temas, todos inspirados nos assuntos dos shorts mais recentes do canal: gentílicos, coletivos, mapa-múndi, Portugal, medicina, lendas do esporte e muito mais. Cada partida tem 10 perguntas.</p>
+  ${best?`<p><b>Seu recorde no modo solo: ${best} de 10</b></p>`:''}</div>
+  <div class="burst">
+   <div class="big">Partida rápida</div>
+   <div>10 perguntas sorteadas de todos os temas.</div>
+   <div class="opts">
+    <button class="chip" id="t-timer" aria-pressed="${S.timer}">Cronômetro de 20s</button>
+    <button class="chip" id="t-teams" aria-pressed="${S.teams}">Time x Time</button>
+   </div>
+   ${S.teams?`<div class="teams"><input id="n0" value="${S.names[0]}" aria-label="Nome do time 1" maxlength="20"><input id="n1" value="${S.names[1]}" aria-label="Nome do time 2" maxlength="20"></div>`:''}
+   <div><button class="cta" id="go">Jogar agora</button></div>
+  </div></section>
+  <h3 class="sec">Ou escolha um tema</h3>
+  <div class="grid">${CATS.map((c,i)=>`<button class="cat" data-cat="${i}"><b>${c.n}</b><span>${c.d} · ${c.q.length} perguntas</span></button>`).join('')}</div>
+  <p class="note">Perguntas escritas para este jogo, a partir dos temas dos shorts; não são as perguntas dos vídeos. No modo Time x Time, os times se alternam a cada pergunta.</p>`;
+}
+
+function play(){
+  const d=S.deck[S.i],Q=CATS[d.c].q[d.q],done=S.picked!==null,right=Q[1];
+  const last=S.log[S.log.length-1];
+  return `<div class="bar">
+   <span class="tag">${CATS[d.c].n}</span>
+   <div class="prog" aria-label="Progresso"><i style="width:${(S.i+(done?1:0))/S.deck.length*100}%"></i></div>
+   <span><b>${S.i+1}</b> de ${S.deck.length}</span>
+   <div class="score">${S.teams?S.names.map((n,t)=>`<div class="${t===team()?'on':''}">${esc(n)}: ${S.pts[t]}</div>`).join(''):`<div>Acertos: ${S.pts[0]}</div>`}</div>
+  </div>
+  <div class="card">
+   <div class="qhead"><div>${S.teams?`<div class="turn">Vez do ${esc(S.names[team()])}</div>`:''}<h2>${Q[0]}</h2></div>
+   ${S.timer&&!done?`<div class="clock" style="--p:${S.left/20*100}" aria-label="Tempo restante"><span>${S.left}</span></div>`:''}</div>
+   <div class="ans">${d.o.map((o,k)=>{
+     let c='';if(done){if(o===right)c='ok';else if(k===S.picked)c='bad';else c='dim'}
+     return `<button data-k="${k}" class="${c}" ${done?'disabled':''}><i>${L[k]}</i>${o}</button>`}).join('')}</div>
+   ${done?`<div class="foot"><div class="msg ${last.ok?'ok':'bad'}">${last.ok?'Acertou!':S.picked<0?'Tempo esgotado! Resposta: '+right:'Errou! Resposta: '+right}</div>
+   <button class="cta" id="next">${S.i+1>=S.deck.length?'Ver resultado':'Próxima'}</button></div>`:
+   `<div class="foot"><span class="note" style="margin:0">Dica: use as teclas 1 a 4.</span><button class="cta ghost" id="quit">Sair</button></div>`}
+  </div>`;
+}
+
+function end(){
+  const best=Math.max(store.get('qz-best',0),S.teams?0:S.pts[0]);
+  let head;
+  if(S.teams){const [a,b]=S.pts;head=a===b?'Empate!':`${esc(S.names[a>b?0:1])} venceu!`;
+    head=`<h2 style="font-size:40px">${head}</h2><div class="big">${a} × ${b}</div><p>${esc(S.names[0])} × ${esc(S.names[1])}</p>`}
+  else{const p=S.pts[0];head=`<h2 style="font-size:40px">${p>=9?'Gênio da turma!':p>=7?'Mandou muito bem!':p>=5?'Bom jogo!':'Bora tentar de novo?'}</h2><div class="big">${p}/10</div><p>Recorde: ${best} de 10</p>`}
+  return `<div class="card end">${head}
+  <div class="row"><button class="cta" id="again">Jogar de novo</button><button class="cta ghost" id="menu">Escolher outro tema</button></div>
+  <div class="rev">${S.log.map((l,i)=>`<div class="${l.ok?'':'x'}"><b>${i+1}. ${l.q}</b>${l.ok?'✓ ':'✗ Você: '+esc(l.p)+' · Certa: '}${l.r}${S.teams?' · '+esc(S.names[l.t]):''}</div>`).join('')}</div></div>`;
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function render(){
+  app.innerHTML=S.view==='home'?home():S.view==='play'?play():end();
+  window.scrollTo({top:0});
+  run();
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='t-timer'){S.timer=!S.timer;store.set('qz-timer',S.timer);render()}
+  else if(b.id==='t-teams'){S.teams=!S.teams;render()}
+  else if(b.id==='go')start(null);
+  else if(b.dataset.cat!==undefined)start(+b.dataset.cat);
+  else if(b.dataset.k!==undefined)answer(+b.dataset.k);
+  else if(b.id==='next')next();
+  else if(b.id==='again')start(S.cat);
+  else if(b.id==='menu'||b.id==='quit'){stop();S.view='home';render()}
+});
+app.addEventListener('input',e=>{if(e.target.id==='n0'||e.target.id==='n1'){S.names[+e.target.id[1]]=e.target.value||('Time '+(+e.target.id[1]+1))}});
+addEventListener('keydown',e=>{
+  if(S.view!=='play'||e.target.tagName==='INPUT')return;
+  if(S.picked===null&&/^[1-4]$/.test(e.key))answer(+e.key-1);
+  else if(S.picked!==null&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next()}
+});
+
+function boot(d){S=Object.assign(fresh(),d&&d.view?d:{});render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
